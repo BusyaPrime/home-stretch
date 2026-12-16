@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Stretch: fund each rescue pet's wait until adoption</title>
+<meta name="description" content="A per-pet funding goal for rescue animals: a model in your browser forecasts the wait until adoption and turns it into the cost of care. Demo for the PetFinder.my AI Fur Good hackathon.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<!-- ONNX Runtime Web for the photo coach, loaded by js/appeal.js only when photos are added. Pinned version; the
+     browser checks these SHA-256 hashes before running the two modules (the wasm binary is checked in appeal.js). -->
+<script type="importmap">
+{
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs": "sha256-wh2cMm1FOkphOYJwyATVl54RhUBZfLDAf3s9ZOYJgjQ=",
+    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.mjs": "sha256-MO0LXNEYLt6TH+pEivtWfU3HBeyVevCfEIor5fdw2sM="
+  }
+}
+</script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#list" aria-label="Home Stretch, start page">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0969da"/><path d="M8 15.5 16 9l8 6.5V24h-5.5v-5h-5v5H8z" fill="#fff"/></svg>
+      <span>Home Stretch</span>
+    </a>
+    <span class="label label-sim">Demo</span>
+    <p class="tagline">Fund each rescue pet's wait until adoption.</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="flash flash-warn banner" role="note">
+    <strong>Demo.</strong> Donations, payments and sponsors on this site are simulated: no money moves.
+    The model runs in your browser and nothing you enter leaves this page.
+  </div>
+</div>
+
+<nav class="underline-nav" aria-label="Sections">
+  <div class="container tabs" role="tablist">
+    <button type="button" class="tab" role="tab" id="tab-list" aria-controls="panel-list" aria-selected="true"><span class="tab-text" data-text="List a pet">List a pet</span></button>
+    <button type="button" class="tab" role="tab" id="tab-donors" aria-controls="panel-donors" aria-selected="false" tabindex="-1"><span class="tab-text" data-text="Donors">Donors</span></button>
+    <button type="button" class="tab" role="tab" id="tab-duel" aria-controls="panel-duel" aria-selected="false" tabindex="-1"><span class="tab-text" data-text="Photo Duel">Photo Duel</span></button>
+    <button type="button" class="tab" role="tab" id="tab-how" aria-controls="panel-how" aria-selected="false" tabindex="-1"><span class="tab-text" data-text="How it works">How it works</span></button>
+  </div>
+</nav>
+
+<main id="main" class="container">
+
+  <!-- 1. Rescuer: list a pet -->
+  <section id="panel-list" class="tab-panel" role="tabpanel" aria-labelledby="tab-list">
+    <div class="page-head">
+      <h1 class="page-title">List a pet</h1>
+      <p class="lead">Describe the pet as you would on PetFinder.my. Model A forecasts how long the pet will wait for
+        adoption, and Home Stretch turns that wait into a funding goal: food and vet care until adoption day.</p>
+      <div class="presets" id="presets"><span class="presets-label">Try an example:</span></div>
+    </div>
+
+    <div class="split">
+      <form id="listing-form" class="stack" novalidate autocomplete="off">
+        <div id="form-fields" class="stack"></div>
+
+        <section class="box" id="photos-box" aria-labelledby="photos-title">
+          <div class="box-header">
+            <h2 class="box-title" id="photos-title">Photos <span class="counter" id="photo-count">0</span></h2>
+            <span class="label">Stay in this browser</span>
+          </div>
+          <div class="box-body">
+            <label class="dropzone" id="dropzone" for="photo-input">
+              <strong>Add photos</strong>
+              <span class="note">Drop images here or choose files. Nothing is uploaded.</span>
+              <input id="photo-input" class="sr-only" type="file" accept="image/*" multiple>
+            </label>
+            <p class="note" id="photo-msg" role="status"></p>
+            <ul class="thumbs" id="thumbs" hidden></ul>
+            <div class="coach" id="coach">
+              <p class="coach-status" id="coach-status" role="status">Add photos and the photo coach ranks them. Its model, about 25 MB, downloads once when you add the first photo.</p>
+              <div class="coach-progress" id="coach-progress" hidden>
+                <progress id="coach-bar" max="1" value="0" aria-label="Photo model download"></progress>
+                <span class="note" id="coach-bytes"></span>
+              </div>
+              <div class="coach-body" id="coach-body" hidden></div>
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <div class="stack" id="results">
+        <section class="box" id="forecast-box" aria-labelledby="forecast-title">
+          <div class="box-header">
+            <h2 class="box-title" id="forecast-title">Wait forecast</h2>
+            <span class="label">Model A, in your browser</span>
+          </div>
+          <div class="box-body" id="forecast-body"><p class="note">Loading the wait model&hellip;</p></div>
+        </section>
+
+        <section class="box" id="goal-box" aria-labelledby="goal-title">
+          <div class="box-header"><h2 class="box-title" id="goal-title">Funding goal</h2></div>
+          <div class="box-body" id="goal-body"><p class="note">Waiting for the forecast&hellip;</p></div>
+        </section>
+
+        <section class="box" id="whatif-box" aria-labelledby="whatif-title">
+          <div class="box-header">
+            <h2 class="box-title" id="whatif-title">What if</h2>
+            <span class="label">Association, not cause</span>
+          </div>
+          <div class="box-body" id="whatif-body"><p class="note">Waiting for the forecast&hellip;</p></div>
+        </section>
+
+        <section class="box" id="settings-box" aria-labelledby="settings-title">
+          <div class="box-header">
+            <h2 class="box-title" id="settings-title">Cost settings</h2>
+            <button type="button" class="btn btn-sm" id="settings-reset">Reset</button>
+          </div>
+          <div class="box-body" id="settings-body"></div>
+        </section>
+
+        <details class="box details" id="details-box">
+          <summary class="box-header"><span class="box-title">Model inputs and raw outputs</span></summary>
+          <div class="box-body" id="details-body"></div>
+        </details>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" id="live-summary"></p>
+  </section>
+
+  <!-- 2. Donors -->
+  <section id="panel-donors" class="tab-panel" role="tabpanel" aria-labelledby="tab-donors" hidden>
+    <div class="page-head">
+      <h1 class="page-title">Donors</h1>
+      <p class="lead">One gift to a shelter, split by what each pet still needs instead of evenly. Pets that will wait
+        longer have larger goals, so the money follows the need.</p>
+    </div>
+    <div class="flash flash-warn">
+      <strong>Synthetic shelter, simulated money.</strong> These 12 pets are generated by code (seed <span id="don-seed">2026</span>);
+      they are not real animals. Amounts raised, donations and the sponsor match are simulated.
+    </div>
+
+    <section class="box mt-3" aria-labelledby="give-title">
+      <div class="box-header"><h2 class="box-title" id="give-title">Your gift</h2><span class="label label-sim">Simulated</span></div>
+      <div class="box-body">
+        <div class="give-grid">
+          <div class="form-group">
+            <label for="don-amount">Donation (RM)</label>
+            <input id="don-amount" class="form-control" type="number" min="0" max="100000" step="1" value="500" inputmode="numeric">
+          </div>
+          <div class="form-group">
+            <label class="check" for="don-match">
+              <input id="don-match" type="checkbox" checked>
+              <span>Sponsor matches 1:1 <span class="label label-sim">Simulated</span></span>
+            </label>
+            <label class="inline-label" for="don-cap">up to RM</label>
+            <input id="don-cap" class="form-control form-control-sm" type="number" min="0" max="100000" step="1" value="500" inputmode="numeric">
+          </div>
+          <div class="give-actions">
+            <button type="button" class="btn btn-primary" id="don-give">Simulate donation</button>
+            <button type="button" class="btn" id="don-reset">Reset shelter</button>
+          </div>
+        </div>
+        <p class="pool-line" id="don-pool"></p>
+        <p class="note" id="don-msg" role="status"></p>
+      </div>
+    </section>
+
+    <div class="compare mt-3" id="don-compare"></div>
+    <p class="note compare-note">Both splits hand out the same money, so while the gift is smaller than what the shelter still
+      needs, the shelter total moves the same way. The difference is who gets it: the split by need lifts the pets furthest
+      from their goal, and an equal split can leave money above a pet's goal while others still wait.</p>
+
+    <section class="box mt-3" aria-labelledby="pets-title">
+      <div class="box-header"><h2 class="box-title" id="pets-title">The shelter</h2><span class="counter">12 pets</span></div>
+      <div class="table-wrap">
+        <table class="table" id="don-table"><caption>Loading the wait model&hellip;</caption></table>
+      </div>
+      <div class="box-body box-foot">
+        <p class="note">Goal = expected wait x daily care cost + missing vet items, with the cost settings from the List a pet tab.
+          Coverage = (raised + share) / goal, capped at 100%. An equal split can give a pet more than it still needs; that money
+          is shown as "above a pet's goal". The split by need never does: anything beyond the total need goes to a general fund.</p>
+      </div>
+    </section>
+  </section>
+
+  <!-- 3. Photo Duel -->
+  <section id="panel-duel" class="tab-panel" role="tabpanel" aria-labelledby="tab-duel" hidden>
+    <div class="page-head">
+      <h1 class="page-title">Photo Duel</h1>
+      <p class="lead">Two photos of the same pet: pick the one that makes the better cover. Each verified duel earns
+        the shelter pool a small sponsor payment and gives the photo model a new label.</p>
+    </div>
+    <div class="flash flash-warn">
+      <strong>Simulated sponsor.</strong> A sponsor pays RM 0.05 per verified duel to the pool (simulated). Counts are kept in this browser only.
+    </div>
+
+    <div class="stats mt-3" id="duel-stats"></div>
+
+    <section class="box mt-3" aria-labelledby="duel-title">
+      <div class="box-header"><h2 class="box-title" id="duel-title">Duel</h2></div>
+      <div class="box-body">
+        <div id="duel-stage"></div>
+        <div class="cooldown" id="duel-cooldown" aria-hidden="true"><span></span></div>
+        <p class="duel-status" id="duel-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="duel-info mt-3">
+      <section class="box" aria-labelledby="guard-title">
+        <div class="box-header"><h2 class="box-title" id="guard-title">Bot guard</h2></div>
+        <div class="box-body">
+          <ul class="plain-list">
+            <li>One counted duel per 2 seconds.</li>
+            <li>The pair must be on screen for at least 600 ms before a pick counts.</li>
+            <li>Picks made while the page is in the background never count.</li>
+            <li>Rejected picks are shown and counted, and the sponsor never pays for them.</li>
+          </ul>
+          <p class="note">These checks run in the browser for the demo. A live system repeats them on the server and adds a
+            behaviour model, so a sponsor pays only for people.</p>
+        </div>
+      </section>
+      <section class="box" aria-labelledby="results-title">
+        <div class="box-header"><h2 class="box-title" id="results-title">Duel results</h2><span class="label">Labels for the photo model</span></div>
+        <div class="box-body" id="duel-results"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- 4. How it works -->
+  <section id="panel-how" class="tab-panel" role="tabpanel" aria-labelledby="tab-how" hidden>
+    <div class="page-head">
+      <h1 class="page-title">How it works</h1>
+      <p class="lead">What the model does, how it was checked, what it costs to run, and what on this site is simulated.</p>
+    </div>
+
+    <div class="prose">
+      <h2>The idea</h2>
+      <ol>
+        <li>A rescuer lists a pet with the fields PetFinder.my already asks for. Model A forecasts the wait: the chance of
+          adoption on the same day, in the first week, in the first month, in months two and three, or not within 100 days.</li>
+        <li>Home Stretch turns the wait into a funding goal: expected days of care times a daily cost, plus vet items the
+          listing says are still missing. A pet that will wait longer gets a larger goal.</li>
+        <li>Donors give to a shelter pool. The pool is split by each pet's remaining need, not evenly, and a sponsor can match gifts.</li>
+        <li>The photo coach scores the rescuer's photos in the browser (model B) and suggests the cover. Model A reads
+          the photos too, so the forecast and the goal follow the photos.</li>
+        <li>Photo Duel lets visitors pick the better cover photo. Each verified duel earns a small sponsor payment for the
+          pool and a preference label for the photo model.</li>
+      </ol>
+
+      <h2>Model card: model A, wait forecast</h2>
+      <table class="table spec">
+        <tbody>
+          <tr><th scope="row">Task</th><td>Predict AdoptionSpeed, five ordered wait bins, from a listing.</td></tr>
+          <tr><th scope="row">Data</th><td>PetFinder.my Adoption Prediction training listings from Malaysia:
+            <span class="tbd">TBD</span> listings from <span class="tbd">TBD</span> rescuers.</td></tr>
+          <tr><th scope="row">Inputs</th><td><span data-fact="features">47</span> features computed in the browser: the
+            form, the description text (length, words, capitals, keywords) and three photo scores. The photo scores are
+            ridge heads on the photo encoder's embeddings of the cover photo and of the mean of all photos; a listing
+            without photos gets the zero vector, as photo-less pets did in training. No paid API features.</td></tr>
+          <tr><th scope="row">Models</th><td>Two LightGBM models exported to JSON and evaluated in JavaScript: a 5-class
+            classifier (<span data-fact="trees-cls">800</span> trees) for the distribution and a regressor
+            (<span data-fact="trees-reg">195</span> trees) for a single speed score. The browser evaluator is checked
+            against Python LightGBM on 400 synthetic listings (<code>tests/parity.mjs</code>).</td></tr>
+          <tr><th scope="row">Validation</th><td>GroupKFold, 5 folds grouped by RescuerID: no rescuer appears in both the
+            training and the validation folds. Rescuers list many pets in their own style, so a random split would leak it.</td></tr>
+          <tr><th scope="row">Outputs</th><td>Wait distribution; expected wait with bins at 0, 4, 19, 60.5 and 100 days;
+            an 80% range (10th to 90th percentile, days spread evenly within a bin).</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Metrics, out of fold</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th scope="col">Model</th><th scope="col" class="num">QWK</th><th scope="col" class="num">AUC, wait over 100 days</th><th scope="col" class="num">Log loss</th><th scope="col" class="num">MAE, days</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Constant (class shares)</th><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td></tr>
+            <tr><th scope="row">Form fields only</th><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td></tr>
+            <tr><th scope="row">Browser model A (form + text)</th><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td></tr>
+            <tr><th scope="row">Server reference (+ paid API features)</th><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Model card: model B, photo appeal</h2>
+      <table class="table spec">
+        <tbody>
+          <tr><th scope="row">Task</th><td>Estimate a photo's Pawpularity, 1 to 100, from the image alone. The photo coach
+            ranks a listing's photos with it and suggests the cover; Photo Duel compares it with the visitor's pick.</td></tr>
+          <tr><th scope="row">Data</th><td>PetFinder.my Pawpularity Contest training photos: <span class="tbd">TBD</span> photos.</td></tr>
+          <tr><th scope="row">Model</th><td>MobileNetV4-small with ImageNet weights (timm), frozen and exported to ONNX
+            (9.9 MB), run in the browser by ONNX Runtime Web. A ridge head on the L2-normalised 1,280-number embedding
+            gives the score. Model A's three photo scores use the same embeddings.</td></tr>
+          <tr><th scope="row">Validation</th><td>5-fold cross-validation over the photos: RMSE <span class="tbd">TBD</span>
+            against <span class="tbd">TBD</span> for a constant, Spearman <span class="tbd">TBD</span>.</td></tr>
+          <tr><th scope="row">Browser check</th><td>Resize size, crop and normalisation match the training transform,
+            and the encoder and both ridge heads match Python ONNX Runtime and numpy (<code>tests/appeal_parity.mjs</code>).
+            The resize itself differs: the canvas instead of PIL bicubic.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Cost per 1,000 users</h2>
+      <table class="table spec">
+        <tbody>
+          <tr><th scope="row">Hosting</th><td>RM 0. Static files on GitHub Pages, free for public repositories
+            (<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener">limits</a>:
+            soft bandwidth limit of 100 GB a month).</td></tr>
+          <tr><th scope="row">Inference</th><td>RM 0 on our side. The models run on the visitor's device; there is no
+            server to pay for.</td></tr>
+          <tr><th scope="row">Transfer</th><td>Wait model files: <span data-fact="model-mb">&hellip;</span> MB, sent as
+            <span data-fact="wire-mb">&hellip;</span> MB on this visit (measured by your browser). 1,000 first visits:
+            about <span data-fact="wire-gb-1000">&hellip;</span> GB; repeat visits use the browser cache.</td></tr>
+          <tr><th scope="row">Photo model</th><td>Loaded only when a visitor adds photos: the encoder (9.9 MB) from this
+            site and ONNX Runtime Web (14.8 MB) from jsDelivr's free CDN. Scoring runs on the visitor's device:
+            <span data-fact="photo-ms">add a photo to measure it</span> ms per photo on this device.</td></tr>
+          <tr><th scope="row">Payments</th><td>Not modelled. A live version pays the payment provider's fee on each donation.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What is simulated</h2>
+      <ul>
+        <li>Donations and payments. There is no payment code, and no money moves.</li>
+        <li>Sponsors: the 1:1 match on the Donors tab and the RM 0.05 per verified duel.</li>
+        <li>The shelter on the Donors tab: 12 pets generated by code from a fixed seed, with generated amounts already raised.</li>
+        <li>Duel counts: kept in this browser (localStorage), not on a server.</li>
+      </ul>
+
+      <h2>Limitations</h2>
+      <ul>
+        <li>Association, not cause. The what-if panel shows what the model links with faster adoption in past listings,
+          not what a change will cause.</li>
+        <li>Coarse target. The data records five wait bins, not days. Expected days use 0, 4, 19, 60.5 and 100, and
+          100+ counts as 100, so long stays are understated.</li>
+        <li>Time and place. The listings come from PetFinder.my in Malaysia; adoption demand may have changed since.</li>
+        <li>Costs are editable defaults from SPCA Selangor public pages, not a given shelter's costs.</li>
+        <li>Photo scores come from a general ImageNet encoder with linear heads, not from a model trained end to end on
+          adoptions. Appeal estimates Pawpularity, a page-view score, which is not the same as adoption.</li>
+        <li>A listing without photos gets the no-photo value. Pets without photos waited longer in the training data,
+          so the forecast is longer until photos are added.</li>
+        <li>The browser resizes photos with the canvas, while training used PIL bicubic, so scores can differ slightly
+          from the training pipeline.</li>
+        <li>A listing with several pets gets one forecast; the goal multiplies care and vet costs by the number of pets.</li>
+        <li>The bot guard is a client-side demo; it does not stop a determined script on its own.</li>
+      </ul>
+
+      <h2>Privacy</h2>
+      <p>Everything runs in your browser. The form, the photos and the duel picks stay on your device, and this site
+        sends no analytics. One request goes beyond this site's own files: when you add photos, the browser downloads
+        ONNX Runtime Web 1.31.1 from jsDelivr, a public CDN that sees your IP address like any web server. Your photos
+        are never uploaded.</p>
+
+      <h2>Sources</h2>
+      <ul>
+        <li>Food cost: <a href="https://www.spca.org.my/wp-content/uploads/2024/03/CSR-@-SPCA-Selangor.pdf" target="_blank" rel="noopener">SPCA Selangor CSR document</a>
+          (RM 30 feeds three dogs for three days, so RM 3.33 a pet-day).</li>
+        <li>Vet prices: <a href="https://www.spca.org.my/what-we-do/spay-neuter/" target="_blank" rel="noopener">SPCA Selangor, spay and neuter</a>.</li>
+        <li>Data: <a href="https://www.kaggle.com/competitions/petfinder-ai-fur-good" target="_blank" rel="noopener">PetFinder.my AI Fur Good on Kaggle</a>.</li>
+        <li>Photo encoder: <a href="https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k" target="_blank" rel="noopener">timm mobilenetv4_conv_small.e2400_r224_in1k</a>;
+          runtime: <a href="https://www.npmjs.com/package/onnxruntime-web" target="_blank" rel="noopener">ONNX Runtime Web</a>.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    Home Stretch is a demo for the PetFinder.my AI Fur Good hackathon on Kaggle. All inference runs in your browser.
+  </div>
+</footer>
+
+<div class="summary-bar" id="summary-bar" hidden>
+  <div class="container summary-inner">
+    <div class="summary-text">
+      <span>Expected wait <strong id="sb-days">&hellip;</strong></span>
+      <span>Goal <strong id="sb-goal">&hellip;</strong></span>
+    </div>
+    <button type="button" class="btn btn-sm" id="sb-show">Show forecast</button>
+  </div>
+</div>
+
+<noscript><div class="container"><div class="flash flash-error">This demo needs JavaScript: the model runs in your browser.</div></div></noscript>
+</body>
+</html>
