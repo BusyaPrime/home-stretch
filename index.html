@@ -254,7 +254,7 @@
         <tbody>
           <tr><th scope="row">Task</th><td>Predict AdoptionSpeed, five ordered wait bins, from a listing.</td></tr>
           <tr><th scope="row">Data</th><td>PetFinder.my Adoption Prediction training listings from Malaysia:
-            <span class="tbd">TBD</span> listings from <span class="tbd">TBD</span> rescuers.</td></tr>
+            14,993 listings from 5,595 rescuers.</td></tr>
           <tr><th scope="row">Inputs</th><td><span data-fact="features">47</span> features computed in the browser: the
             form, the description text (length, words, capitals, keywords) and three photo scores. The photo scores are
             ridge heads on the photo encoder's embeddings of the cover photo and of the mean of all photos; a listing
@@ -275,25 +275,28 @@
         <table class="table">
           <thead><tr><th scope="col">Model</th><th scope="col" class="num">QWK</th><th scope="col" class="num">AUC, wait over 100 days</th><th scope="col" class="num">Log loss</th><th scope="col" class="num">MAE, days</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Constant (class shares)</th><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td></tr>
-            <tr><th scope="row">Form fields only</th><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td></tr>
-            <tr><th scope="row">Browser model A (form + text)</th><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td></tr>
-            <tr><th scope="row">Server reference (+ paid API features)</th><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td><td class="num"><span class="tbd">TBD</span></td></tr>
+            <tr><th scope="row">Constant (class shares)</th><td class="num">0.000</td><td class="num">0.500</td><td class="num">1.465</td><td class="num">35.5</td></tr>
+            <tr><th scope="row">Form fields only</th><td class="num">0.384</td><td class="num">0.750</td><td class="num">1.364</td><td class="num">31.2</td></tr>
+            <tr><th scope="row"><b>This page:</b> form + text + MobileNetV4 photo scores</th><td class="num">0.417</td><td class="num">0.774</td><td class="num">1.339</td><td class="num">30.1</td></tr>
+            <tr><th scope="row">Reference: + Google NL/Vision features (paid APIs), DINOv2</th><td class="num">0.442</td><td class="num">0.788</td><td class="num">1.322</td><td class="num">29.4</td></tr>
+            <tr><th scope="row">Reference: three large photo encoders (DINOv2, CLIP-L, SigLIP2), no paid APIs</th><td class="num">0.454</td><td class="num">0.792</td><td class="num">1.318</td><td class="num">29.2</td></tr>
           </tbody>
         </table>
       </div>
+      <p class="note">GroupKFold by rescuer, 5 folds, 3 seeds, out-of-fold. QWK uses cut points that match the training class shares; MAE treats the 100+ bin as 100 days.</p>
 
       <h2>Model card: model B, photo appeal</h2>
       <table class="table spec">
         <tbody>
           <tr><th scope="row">Task</th><td>Estimate a photo's Pawpularity, 1 to 100, from the image alone. The photo coach
             ranks a listing's photos with it and suggests the cover; Photo Duel compares it with the visitor's pick.</td></tr>
-          <tr><th scope="row">Data</th><td>PetFinder.my Pawpularity Contest training photos: <span class="tbd">TBD</span> photos.</td></tr>
+          <tr><th scope="row">Data</th><td>PetFinder.my Pawpularity Contest training photos: 9,912 photos.</td></tr>
           <tr><th scope="row">Model</th><td>MobileNetV4-small with ImageNet weights (timm), frozen and exported to ONNX
             (9.9 MB), run in the browser by ONNX Runtime Web. A ridge head on the L2-normalised 1,280-number embedding
             gives the score. Model A's three photo scores use the same embeddings.</td></tr>
-          <tr><th scope="row">Validation</th><td>5-fold cross-validation over the photos: RMSE <span class="tbd">TBD</span>
-            against <span class="tbd">TBD</span> for a constant, Spearman <span class="tbd">TBD</span>.</td></tr>
+          <tr><th scope="row">Validation</th><td>5-fold cross-validation over the photos: RMSE 18.42
+            against 20.59 for a constant, Spearman 0.397. The large DINOv2 encoder reaches RMSE 17.34; it is too heavy
+            to ship to a phone, so this page uses the small one.</td></tr>
           <tr><th scope="row">Browser check</th><td>Resize size, crop and normalisation match the training transform,
             and the encoder and both ridge heads match Python ONNX Runtime and numpy (<code>tests/appeal_parity.mjs</code>).
             The resize itself differs: the canvas instead of PIL bicubic.</td></tr>
