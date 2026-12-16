@@ -76,7 +76,7 @@ def main():
     assert x_img.shape == (1, 3, pre["crop"], pre["crop"]), x_img.shape
     x_hash = (hash_u(np.arange(2 * 3 * 224 * 224), SEED_X) * 4 - 2).astype(np.float32).reshape(2, 3, 224, 224)
 
-    sess = ort.InferenceSession(str(MOD / "encoder_mnv4s.onnx"), providers=["CPUExecutionProvider"])
+    sess = ort.InferenceSession(str(MOD / "encoder_student.onnx"), providers=["CPUExecutionProvider"])
     e_hash = sess.run(["emb"], {"pixels": x_hash})[0]
     e_img = sess.run(["emb"], {"pixels": x_img})[0]
     idx = (np.arange(96) * 4703 + 17) % x_img.size
@@ -84,7 +84,7 @@ def main():
         "made_by": "tests/make_appeal_fixtures.py",
         "versions": {"onnxruntime": ort.__version__, "timm": timm.__version__, "torch": torch.__version__,
                      "torchvision": torchvision.__version__, "numpy": np.__version__},
-        "files": {n: sha(n) for n in ["encoder_mnv4s.onnx", "model_b_head.json"]},
+        "files": {n: sha(n) for n in ["encoder_student.onnx", "model_b_head.json"]},
         "transform": repr(tf),
         "geometry": geometry,
         "input_hash": {"seed": SEED_X, "n": 2, "formula": "float32(hash_u(i, seed) * 4 - 2), i over NCHW"},

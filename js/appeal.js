@@ -1,10 +1,11 @@
 // Photo coach and photo features, computed in the browser. Photos never leave the device.
 //
-// Encoder: timm MobileNetV4-small with ImageNet weights, exported to ONNX fp32 (models/encoder_mnv4s.onnx, by
-// competitions/33_furgood/model_b/33_export_encoder.py). ONNX Runtime Web (wasm backend) runs it. The runtime loads
-// from a pinned jsDelivr URL, and only when photos are added: index.html pins the SHA-256 of its two module files
+// Encoder: MobileNetV4-small distilled from DINOv2-base + CLIP-L/14 + SigLIP2-base (PCA-512 targets), ONNX fp32
+// (models/encoder_student.onnx, kaggle_notebooks/33_furgood_distill; checked by model_b/33_check_student.py).
+// ONNX Runtime Web (wasm backend) runs it. The runtime loads from a pinned jsDelivr URL, and only when photos are
+// added: index.html pins the SHA-256 of its two module files
 // (import map integrity) and load() checks the SHA-256 of its wasm binary before use.
-// Model B (models/model_b_head.json, model_b/33_export_head.py): ridge on the L2-normalised 1280-d embedding,
+// Model B (models/model_b_head.json, model_b/33_export_head.py): ridge on the L2-normalised 512-d embedding,
 // appeal = clip(coef . e + intercept, 1, 100) on the Pawpularity scale. Model A reads the same embeddings through
 // its own ridge heads (photoVector and imgScores in forecast.js).
 //
@@ -19,7 +20,7 @@ export const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERS
 // locally on 2026-12-16.
 const WASM = { file: "ort-wasm-simd-threaded.wasm", bytes: 14848852,
                sha256: "S4hMIDsPpI0Fe+MzLGVRP/hao8W93WlGrMD6t+zaAB0=" };
-export const PHOTO_FILES = { encoder: "encoder_mnv4s.onnx", head: "model_b_head.json" };
+export const PHOTO_FILES = { encoder: "encoder_student.onnx", head: "model_b_head.json" };
 
 // ---------- pure helpers, shared with tests/appeal_parity.mjs ----------
 

@@ -14,7 +14,7 @@ no data leaves the page. Payments and sponsors in the demo are simulated.
 |---|---|---|
 | Wait forecast | LightGBM on the listing form + photo scores, trained on the 14,993 labelled profiles of PetFinder.my Adoption Prediction | Chance of adoption in each window (same day, 1-7, 8-30, 31-90, 100+ days) and the expected wait |
 | Funding goal | wait x daily care cost + vet items still due (editable defaults, sources below) | An honest goal for this pet, with the range |
-| Photo coach | ridge head on a MobileNetV4-small encoder (ONNX), trained on 9,912 Pawpularity photos | Which photo to use as the cover, and how the forecast moves |
+| Photo coach | ridge head on a MobileNetV4-small encoder distilled from DINOv2, CLIP-L and SigLIP2 (ONNX), trained on 9,912 Pawpularity photos | Which photo to use as the cover, and how the forecast moves |
 | Shelter pool | split donations by predicted need | Need-weighted vs equal split |
 | Photo Duel | the same photo model | A small game; a simulated sponsor pays per verified human duel; a client-side bot guard rejects fast clicks |
 

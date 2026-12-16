@@ -62,7 +62,7 @@ ok(Math.abs(sum - ts.sum) <= 1e-3 && Math.abs(sumsq - ts.sumsq) <= 1e-3,
   `preprocessing: sum ${sum} vs ${ts.sum}, sum of squares ${sumsq} vs ${ts.sumsq}`);
 
 // 3. encoder
-const session = await ort.InferenceSession.create(new URL("../models/encoder_mnv4s.onnx", import.meta.url).pathname);
+const session = await ort.InferenceSession.create(new URL("../models/encoder_student.onnx", import.meta.url).pathname);
 ok(session.inputNames[0] === "pixels" && session.outputNames[0] === "emb",
   `encoder io: ${session.inputNames} -> ${session.outputNames}`);
 const run = async (data, n) => (await session.run({ pixels: new ort.Tensor("float32", data, [n, 3, pre.crop, pre.crop]) })).emb.data;

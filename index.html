@@ -277,7 +277,7 @@
           <tbody>
             <tr><th scope="row">Constant (class shares)</th><td class="num">0.000</td><td class="num">0.500</td><td class="num">1.465</td><td class="num">35.5</td></tr>
             <tr><th scope="row">Form fields only</th><td class="num">0.384</td><td class="num">0.750</td><td class="num">1.364</td><td class="num">31.2</td></tr>
-            <tr><th scope="row"><b>This page:</b> form + text + MobileNetV4 photo scores</th><td class="num">0.417</td><td class="num">0.774</td><td class="num">1.339</td><td class="num">30.1</td></tr>
+            <tr><th scope="row"><b>This page:</b> form + text + distilled photo encoder</th><td class="num">0.450</td><td class="num">0.790</td><td class="num">1.321</td><td class="num">29.3</td></tr>
             <tr><th scope="row">Reference: + Google NL/Vision features (paid APIs), DINOv2</th><td class="num">0.442</td><td class="num">0.788</td><td class="num">1.322</td><td class="num">29.4</td></tr>
             <tr><th scope="row">Reference: three large photo encoders (DINOv2, CLIP-L, SigLIP2), no paid APIs</th><td class="num">0.454</td><td class="num">0.792</td><td class="num">1.318</td><td class="num">29.2</td></tr>
           </tbody>
@@ -291,12 +291,13 @@
           <tr><th scope="row">Task</th><td>Estimate a photo's Pawpularity, 1 to 100, from the image alone. The photo coach
             ranks a listing's photos with it and suggests the cover; Photo Duel compares it with the visitor's pick.</td></tr>
           <tr><th scope="row">Data</th><td>PetFinder.my Pawpularity Contest training photos: 9,912 photos.</td></tr>
-          <tr><th scope="row">Model</th><td>MobileNetV4-small with ImageNet weights (timm), frozen and exported to ONNX
-            (9.9 MB), run in the browser by ONNX Runtime Web. A ridge head on the L2-normalised 1,280-number embedding
-            gives the score. Model A's three photo scores use the same embeddings.</td></tr>
-          <tr><th scope="row">Validation</th><td>5-fold cross-validation over the photos: RMSE 18.42
-            against 20.59 for a constant, Spearman 0.397. The large DINOv2 encoder reaches RMSE 17.34; it is too heavy
-            to ship to a phone, so this page uses the small one.</td></tr>
+          <tr><th scope="row">Model</th><td>MobileNetV4-small (3.8 million weights) trained to reproduce what three large photo models (DINOv2-base,
+            CLIP ViT-L/14, SigLIP2-base) see in each photo, then exported to ONNX (12.6 MB) and run in the browser by
+            ONNX Runtime Web. A ridge head on its L2-normalised 512-number embedding gives the score. Model A's three
+            photo scores use the same embeddings.</td></tr>
+          <tr><th scope="row">Validation</th><td>5-fold cross-validation over the photos: RMSE 17.42
+            against 20.59 for a constant, Spearman 0.496. Before distillation the same small encoder scored 18.42; the
+            three large encoders together score 17.18 but are too heavy to ship to a phone.</td></tr>
           <tr><th scope="row">Browser check</th><td>Resize size, crop and normalisation match the training transform,
             and the encoder and both ridge heads match Python ONNX Runtime and numpy (<code>tests/appeal_parity.mjs</code>).
             The resize itself differs: the canvas instead of PIL bicubic.</td></tr>
@@ -314,7 +315,7 @@
           <tr><th scope="row">Transfer</th><td>Wait model files: <span data-fact="model-mb">&hellip;</span> MB, sent as
             <span data-fact="wire-mb">&hellip;</span> MB on this visit (measured by your browser). 1,000 first visits:
             about <span data-fact="wire-gb-1000">&hellip;</span> GB; repeat visits use the browser cache.</td></tr>
-          <tr><th scope="row">Photo model</th><td>Loaded only when a visitor adds photos: the encoder (9.9 MB) from this
+          <tr><th scope="row">Photo model</th><td>Loaded only when a visitor adds photos: the encoder (12.6 MB) from this
             site and ONNX Runtime Web (14.8 MB) from jsDelivr's free CDN. Scoring runs on the visitor's device:
             <span data-fact="photo-ms">add a photo to measure it</span> ms per photo on this device.</td></tr>
           <tr><th scope="row">Payments</th><td>Not modelled. A live version pays the payment provider's fee on each donation.</td></tr>
