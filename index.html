@@ -79,7 +79,7 @@
             <p class="note" id="photo-msg" role="status"></p>
             <ul class="thumbs" id="thumbs" hidden></ul>
             <div class="coach" id="coach">
-              <p class="coach-status" id="coach-status" role="status">Add photos and the photo coach ranks them. Its model, about 25 MB, downloads once when you add the first photo.</p>
+              <p class="coach-status" id="coach-status" role="status">Add photos and the photo coach ranks them. Its model and runtime, about 27 MB, download once when you add the first photo.</p>
               <div class="coach-progress" id="coach-progress" hidden>
                 <progress id="coach-bar" max="1" value="0" aria-label="Photo model download"></progress>
                 <span class="note" id="coach-bytes"></span>
@@ -291,7 +291,7 @@
           <tr><th scope="row">Task</th><td>Estimate a photo's Pawpularity, 1 to 100, from the image alone. The photo coach
             ranks a listing's photos with it and suggests the cover; Photo Duel compares it with the visitor's pick.</td></tr>
           <tr><th scope="row">Data</th><td>PetFinder.my Pawpularity Contest training photos: 9,912 photos.</td></tr>
-          <tr><th scope="row">Model</th><td>MobileNetV4-small (3.8 million weights) trained to reproduce what three large photo models (DINOv2-base,
+          <tr><th scope="row">Model</th><td>MobileNetV4-small (3.1 million weights) trained to reproduce what three large photo models (DINOv2-base,
             CLIP ViT-L/14, SigLIP2-base) see in each photo, then exported to ONNX (12.6 MB) and run in the browser by
             ONNX Runtime Web. A ridge head on its L2-normalised 512-number embedding gives the score. Model A's three
             photo scores use the same embeddings.</td></tr>

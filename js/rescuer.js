@@ -402,7 +402,7 @@ function buildSettings() {
 
 // ---------- photos, cover and the photo coach ----------
 
-const COACH_IDLE = "Add photos and the photo coach ranks them. Its model, about 25 MB, downloads once when you add the first photo.";
+const COACH_IDLE = "Add photos and the photo coach ranks them. Its model and runtime, about 27 MB, download once when you add the first photo.";
 const mb = n => (n / 1e6).toFixed(1);
 const median = a => {
   const s = [...a].sort((x, y) => x - y), m = s.length >> 1;
