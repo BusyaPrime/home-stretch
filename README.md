@@ -44,5 +44,10 @@ No competition rows are stored in this repository; fixtures are synthetic.
 ## Data and licence
 
 Models were trained on the PetFinder.my competition datasets on Kaggle (non-commercial competition use). This
-repository ships trained weights only, no competition rows or photos. Code: MIT. MobileNetV4-small weights:
-timm `mobilenetv4_conv_small.e2400_r224_in1k` (Apache-2.0). onnxruntime-web is loaded from jsDelivr (MIT).
+repository ships trained weights only, no competition rows or photos. Code: MIT, see LICENSE.
+
+`models/encoder_student.onnx` is a modified version of the timm weights `mobilenetv4_conv_small.e2400_r224_in1k`
+(Apache-2.0): we fine-tuned it by distillation to reproduce PCA-512 targets of three teacher encoders, DINOv2-base
+(Apache-2.0), OpenCLIP ViT-L/14 laion2b_s32b_b82k (MIT) and SigLIP2-base `google/siglip2-base-patch16-224`
+(Apache-2.0), then exported it to ONNX. The Apache-2.0 text is in `models/LICENSE-APACHE-2.0` and the notice in
+`models/NOTICE`. onnxruntime-web is loaded from jsDelivr (MIT).

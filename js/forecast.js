@@ -104,7 +104,10 @@ export function fundingGoal(listing, days, s) {
   const d = Number.isFinite(days) ? days : CAP_DAYS;
   const items = [{ key: "care", days: d, unit: s.daily, pets, amount: d * s.daily * pets }];
   const vax = Number(listing.Vaccinated), ster = Number(listing.Sterilized);
-  if (vax !== 1) items.push({ key: "vax", status: vax === 3 ? "not sure" : "no", unit: s.vax, pets, amount: s.vax * pets });
+  // The cat price (2015 campaign, RM 120) covers vaccination and spay together, so a cat that still needs
+  // sterilizing gets no separate vaccination item.
+  const catSpayDue = Number(listing.Type) === 2 && ster !== 1;
+  if (vax !== 1 && !catSpayDue) items.push({ key: "vax", status: vax === 3 ? "not sure" : "no", unit: s.vax, pets, amount: s.vax * pets });
   if (ster !== 1) {
     const cat = Number(listing.Type) === 2, unit = cat ? s.sterCat : s.sterDog;
     items.push({ key: "ster", species: cat ? "cat" : "dog", status: ster === 3 ? "not sure" : "no", unit, pets,

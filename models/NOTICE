@@ -1,0 +1,9 @@
+encoder_student.onnx
+
+Derived from the timm model weights mobilenetv4_conv_small.e2400_r224_in1k (Ross Wightman, timm,
+Apache License 2.0, https://huggingface.co/timm/mobilenetv4_conv_small.e2400_r224_in1k).
+
+Modified by Home Stretch (2026): fine-tuned by knowledge distillation on PetFinder.my competition photos to reproduce
+PCA-512 projections of the embeddings of DINOv2-base (Meta, Apache-2.0), OpenCLIP ViT-L/14 laion2b_s32b_b82k
+(MIT) and SigLIP2-base (Google, Apache-2.0); a 1280-to-512 linear head was added; exported to ONNX fp32.
+The Apache License 2.0 text is in LICENSE-APACHE-2.0 in this folder.

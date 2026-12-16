@@ -31,7 +31,9 @@ near(quantileDays([0, 0, 0.5, 0.5, 0], 0.5), 30, "median on a bin edge");
 // funding goal
 const s = DEFAULT_SETTINGS;
 near(fundingGoal({ Type: 1, Quantity: 1, Vaccinated: 2, Sterilized: 2 }, 10, s).total, 10 * 3.33 + 50 + 180, "dog goal");
-near(fundingGoal({ Type: 2, Quantity: 1, Vaccinated: 2, Sterilized: 2 }, 10, s).total, 10 * 3.33 + 50 + 120, "cat goal");
+near(fundingGoal({ Type: 2, Quantity: 1, Vaccinated: 2, Sterilized: 2 }, 10, s).total, 10 * 3.33 + 120, "cat goal: RM 120 covers vaccination + spay");
+near(fundingGoal({ Type: 2, Quantity: 1, Vaccinated: 2, Sterilized: 1 }, 10, s).total, 10 * 3.33 + 50, "cat goal: vaccination only");
+near(fundingGoal({ Type: 1, Quantity: 2, Vaccinated: 2, Sterilized: 2 }, 10, s).total, 2 * (10 * 3.33 + 50 + 180), "dog goal x2");
 near(fundingGoal({ Type: 1, Quantity: 1, Vaccinated: 1, Sterilized: 1 }, 10, s).total, 33.3, "care only", 1e-9);
 near(fundingGoal({ Type: 1, Quantity: 3, Vaccinated: 3, Sterilized: 1 }, 10, s).total, 3 * (33.3 + 50), "group, not sure");
 near(fundingGoal({ Type: 1, Quantity: "", Vaccinated: 1, Sterilized: 1 }, Infinity, s).total, 333, "open wait counts 100 days");
